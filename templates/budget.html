@@ -1,0 +1,158 @@
+<!-- templates/budget.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="container mt-5">
+    <div class="header">
+        <h1><i class="fas fa-wallet"></i> Budget App : {{ nom_utilisateur }} - Budget {{ annee_selectionnee }} - {{ nom_mois }}</h1>
+    </div>
+    <div class="card p-4">
+        <form method="post" class="form-inline justify-content-center mb-4">
+            {{ csrf_field() }}
+            <label class="mr-2">Année :</label>
+            <select name="annee" class="form-control mr-2">
+                {% for a in annees %}
+                    <option value="{{ a }}" {% if a == annee_selectionnee %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+            <label class="mr-2">Mois :</label>
+            <select name="mois" class="form-control mr-2">
+                {% for m in mois %}
+                    <option value="{{ m }}" {% if m == mois_selectionne %}selected{% endif %}>{{ obtenir_nom_mois(m) }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Afficher</button>
+        </form>
+        <div class="row">
+            <div class="col-md-6">
+                <h3><i class="fas fa-calendar-week"></i> Semaines</h3>
+                <table class="table table-striped table-bordered table-sm">
+                    <thead>
+                        <tr><th>Semaines</th><th>Montant</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for semaine, total in semaine_totals.items() %}
+                        <tr><td>S{{ semaine }}</td><td>{{ total | round(2) }} Ar</td></tr>
+                        {% endfor %}
+                        <tr><td>Reste mois</td><td>{{ reste_mois | round(2) }} Ar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h3><i class="fas fa-users"></i> Utilisateurs</h3>
+                <table class="table table-striped table-bordered table-sm">
+                    <thead>
+                        <tr><th>Utilisateurs</th><th>Budget</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for utilisateur in utilisateurs %}
+                        <tr>
+                            <td>{{ utilisateur.nom }} {% if est_admin %}<form method="post" action="/supprimer_utilisateur/{{ utilisateur.id }}" style="display:inline;">{{ csrf_field() }}<button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form>{% endif %}</td>
+                            <td>
+                                {% if utilisateur.id == session.utilisateur_id %}
+                                <form method="post" action="/mettre_a_jour_budget" class="form-inline">
+                                    {{ csrf_field() }}
+                                    <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+                                    <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+                                    <input type="number" name="montant" value="{{ budgets[utilisateur.id] }}" class="form-control form-control-sm mr-1" step="0.01">
+                                    <button type="submit" class="btn btn-sm btn-success">Mettre à jour</button>
+                                </form>
+                                <form method="post" action="/add_to_budget" class="form-inline mt-2">
+                                    {{ csrf_field() }}
+                                    <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+                                    <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+                                    <input type="number" name="add_montant" class="form-control form-control-sm mr-1" step="0.01" placeholder="Ajouter montant">
+                                    <button type="submit" class="btn btn-sm btn-primary">Ajouter le budget</button>
+                                </form>
+                                {% else %}
+                                {{ budgets[utilisateur.id] | round(2) }} Ar
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        <tr><td><b>Total</b></td><td>{{ budget_total | round(2) }} Ar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <h3><i class="fas fa-gift"></i> Dons</h3>
+                <table class="table table-striped table-bordered table-sm">
+                    <thead>
+                        <tr><th>Nom</th><th>Montant</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for d in dons %}
+                        <tr><td>{{ d.nom }}</td><td>{{ d.montant | round(2) }} Ar</td><td>{% if est_admin %}<form method="post" action="/delete_don/{{ d.id }}" style="display:inline;">{{ csrf_field() }}<button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form>{% endif %}</td></tr>
+                        {% endfor %}
+                        <tr><td colspan="2"><b>Total Dons</b></td><td>{{ total_dons | round(2) }} Ar</td></tr>
+                    </tbody>
+                </table>
+                <h4><i class="fas fa-plus-circle"></i> Ajouter un Don</h4>
+                <form method="post" action="/add_don" class="form">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+                    <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+                    <div class="form-group">
+                        <label for="nom"><i class="fas fa-tag"></i> Nom :</label>
+                        <input type="text" class="form-control" id="nom" name="nom">
+                    </div>
+                    <div class="form-group">
+                        <label for="montant"><i class="fas fa-money-bill-wave"></i> Montant :</label>
+                        <input type="number" class="form-control" id="montant" name="montant" step="0.01">
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter</button>
+                </form>
+            </div>
+            <div class="col-md-6">
+                <h3><i class="fas fa-box"></i> Autres</h3>
+                <table class="table table-striped table-bordered table-sm">
+                    <thead>
+                        <tr><th>Nom</th><th>Montant</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for a in autres %}
+                        <tr><td>{{ a.nom }}</td><td>{{ a.montant | round(2) }} Ar</td><td>{% if est_admin %}<form method="post" action="/delete_autre/{{ a.id }}" style="display:inline;">{{ csrf_field() }}<button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button></form>{% endif %}</td></tr>
+                        {% endfor %}
+                        <tr><td colspan="2"><b>Total Imprévus</b></td><td>{{ total_autres | round(2) }} Ar</td></tr>
+                    </tbody>
+                </table>
+                <h4><i class="fas fa-plus-circle"></i> Ajouter un imprévu</h4>
+                <form method="post" action="/add_autre" class="form">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+                    <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+                    <div class="form-group">
+                        <label for="nom"><i class="fas fa-tag"></i> Nom :</label>
+                        <input type="text" class="form-control" id="nom" name="nom">
+                    </div>
+                    <div class="form-group">
+                        <label for="montant"><i class="fas fa-money-bill-wave"></i> Montant :</label>
+                        <input type="number" class="form-control" id="montant" name="montant" step="0.01">
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter</button>
+                </form>
+            </div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="list-group mt-3">
+            {% for category, message in messages %}
+              <li class="list-group-item list-group-item-{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+        <a href="/" class="btn btn-secondary mt-3"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+    <footer>Copyright ©2025 Budget App || Tous droits réservés aux résidents du 1840.</footer>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Espace Admin</h2>
+        <h3>Définir le budget mensuel</h3>
+        <form method="post">
+            {{ csrf_field() }}
+            <input type="month" name="mois_budget" value="{{ mois or current_mois }}" class="form-control" required>
+            <input type="number" name="montant" placeholder="Montant budget mensuel" class="form-control" required>
+            <button type="submit" name="budget" class="btn btn-primary">Sauvegarder</button>
+        </form>
+        <h3>Utilisateurs</h3>
+        <ul>
+            {% for user in users %}
+            <li>{{ user.username }} {% if user.is_admin %}(Admin){% endif %}</li>
+            {% endfor %}
+        </ul>
+        <h3>Ajouter un produit</h3>
+        <form method="post">
+            {{ csrf_field() }}
+            <input type="text" name="nom_produit" placeholder="Nom du produit" class="form-control" required>
+            <input type="number" name="prix_produit" placeholder="Prix unitaire" class="form-control" required>
+            <select name="categorie_produit" class="form-control" required>
+                <option value="PPN">PPN</option>
+                <option value="Mets">Mets</option>
+            </select>
+            <button type="submit" name="add_produit" class="btn btn-primary">Ajouter</button>
+        </form>
+        <h3>Produits existants (éditer prix ou supprimer)</h3>
+        {% for p in produits %}
+        <form method="post">
+            {{ csrf_field() }}
+            <input type="hidden" name="produit_id" value="{{ p.id }}">
+            <div class="input-group mb-3">
+                <span class="input-group-text">{{ p.nom }} ({{ p.categorie }})</span>
+                <input type="number" name="nouveau_prix" value="{{ p.prix_unitaire }}" class="form-control" required>
+                <button type="submit" name="edit_produit" class="btn btn-warning">Éditer</button>
+                <button type="submit" name="delete_produit" class="btn btn-danger">Supprimer</button>
+            </div>
+        </form>
+        {% endfor %}
+        <a href="/dashboard" class="btn btn-secondary">Retour</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!-- templates/ppn.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPN</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="container mt-5">
+    <div class="header">
+        <h1><i class="fas fa-list"></i> Budget App : {{ nom_utilisateur }} - PPN {{ annee_selectionnee }} - {{ nom_mois }} - S{{ semaine_selectionnee }}</h1>
+    </div>
+    <div class="card p-4">
+        <form method="post" class="form-inline justify-content-center mb-4">
+            {{ csrf_field() }}
+            <label class="mr-2">Année :</label>
+            <select name="annee" class="form-control mr-2">
+                {% for a in annees %}
+                    <option value="{{ a }}" {% if a == annee_selectionnee %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+            <label class="mr-2">Mois :</label>
+            <select name="mois" class="form-control mr-2">
+                {% for m in mois %}
+                    <option value="{{ m }}" {% if m == mois_selectionne %}selected{% endif %}>{{ obtenir_nom_mois(m) }}</option>
+                {% endfor %}
+            </select>
+            <label class="mr-2">Semaine :</label>
+            <select name="semaine" class="form-control mr-2">
+                {% for s in semaines %}
+                    <option value="{{ s }}" {% if s == semaine_selectionnee %}selected{% endif %}>S{{ s }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Afficher</button>
+        </form>
+        <form method="post" class="form-inline justify-content-end mb-4 search-form">
+            {{ csrf_field() }}
+            <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+            <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+            <input type="hidden" name="semaine" value="{{ semaine_selectionnee }}">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Rechercher produit" value="{{ search_query }}">
+                <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-search"></i></button>
+            </div>
+        </form>
+        <table class="table table-striped table-bordered table-sm">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Prix</th>
+                    <th>Achat (Qté)</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for produit in produits %}
+                <tr>
+                    <td>{{ produit.nom }}</td>
+                    <td>
+                        {% if est_admin %}
+                        <form method="post" action="/mettre_a_jour_prix" class="form-inline">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="produit_id" value="{{ produit.id }}">
+                            <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+                            <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+                            <input type="hidden" name="semaine" value="{{ semaine_selectionnee }}">
+                            <input type="number" name="prix" value="{{ prix_dict[produit.id][semaine_selectionnee] }}" class="form-control form-control-sm mr-1" step="0.01">
+                            <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-edit"></i> Mettre à jour prix</button>
+                        </form>
+                        {% else %}
+                        {{ prix_dict[produit.id][semaine_selectionnee] | round(2) }} Ar
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="/mettre_a_jour_achat" class="form-inline">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="produit_id" value="{{ produit.id }}">
+                            <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+                            <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+                            <input type="hidden" name="semaine" value="{{ semaine_selectionnee }}">
+                            <input type="number" name="quantite" value="{{ quantite_dict[produit.id][semaine_selectionnee] }}" class="form-control form-control-sm mr-1" step="0.01" required>
+                            <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-plus"></i> Ajouter achat</button>
+                        </form>
+                    </td>
+                    <td class="message">{{ messages[produit.id] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if est_admin %}
+        <h3><i class="fas fa-plus-circle"></i> Ajouter un nouveau produit</h3>
+        <form method="post" action="/add_product">
+            {{ csrf_field() }}
+            <input type="hidden" name="category" value="{{ category }}">
+            <input type="hidden" name="annee" value="{{ annee_selectionnee }}">
+            <input type="hidden" name="mois" value="{{ mois_selectionne }}">
+            <input type="hidden" name="semaine" value="{{ semaine_selectionnee }}">
+            <div class="form-group">
+                <label for="nom"><i class="fas fa-tag"></i> Nom du produit :</label>
+                <input type="text" class="form-control" id="nom" name="nom">
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter</button>
+        </form>
+        {% endif %}
+        <a href="/" class="btn btn-secondary mt-3"><i class="fas fa-arrow-left"></i> Retour</a>
+    </div>
+    <footer>Copyright ©2025 Budget App || Tous droits réservés aux résidents du 1840.</footer>
+</body>
+</html>

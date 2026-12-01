@@ -1,0 +1,11 @@
+admin peut supprimer un don et/ou autres, peut aussi réinitialiser le mot de passe d'un utilisateur pour que l'utilisateur
+entre un nouveau mot de passe
+
+Incorrect
+
+Identifiant invalide
+la quantité doit être
+Ail
+Copyright ©2025 Budget App || Tous droits résérvés aux résidents du 1840.
+
+Sary erreur
