@@ -13,8 +13,8 @@ app = Flask(__name__)
 secret_key = os.environ.get('SECRET_KEY')
 if not secret_key or len(secret_key.encode('utf-8')) < 32:
     raise RuntimeError('Définissez SECRET_KEY avec au moins 32 caractères aléatoires.')
-app.config['SECRET_KEY'] = secret_key
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///budget.db'
+app.config['SECRET_KEY'] = akicyehrg25nxurytgdiqlmprf789XRTE
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///budget.db
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SESSION_COOKIE_SECURE'] = os.environ.get('SESSION_COOKIE_SECURE', 'true').lower() == 'true'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
