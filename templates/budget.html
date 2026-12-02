@@ -33,6 +33,7 @@
         <div class="row">
             <div class="col-md-6">
                 <h3><i class="fas fa-calendar-week"></i> Semaines</h3>
+                <div class="table-responsive">
                 <table class="table table-striped table-bordered table-sm">
                     <thead>
                         <tr><th>Semaines</th><th>Montant</th></tr>
@@ -44,9 +45,11 @@
                         <tr><td>Reste mois</td><td>{{ reste_mois | round(2) }} Ar</td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
             <div class="col-md-6">
                 <h3><i class="fas fa-users"></i> Utilisateurs</h3>
+                <div class="table-responsive">
                 <table class="table table-striped table-bordered table-sm">
                     <thead>
                         <tr><th>Utilisateurs</th><th>Budget</th></tr>
@@ -80,11 +83,13 @@
                         <tr><td><b>Total</b></td><td>{{ budget_total | round(2) }} Ar</td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
         <div class="row mt-4">
             <div class="col-md-6">
                 <h3><i class="fas fa-gift"></i> Dons</h3>
+                <div class="table-responsive">
                 <table class="table table-striped table-bordered table-sm">
                     <thead>
                         <tr><th>Nom</th><th>Montant</th><th>Action</th></tr>
@@ -96,6 +101,7 @@
                         <tr><td colspan="2"><b>Total Dons</b></td><td>{{ total_dons | round(2) }} Ar</td></tr>
                     </tbody>
                 </table>
+                </div>
                 <h4><i class="fas fa-plus-circle"></i> Ajouter un Don</h4>
                 <form method="post" action="/add_don" class="form">
                     {{ csrf_field() }}
@@ -114,6 +120,7 @@
             </div>
             <div class="col-md-6">
                 <h3><i class="fas fa-box"></i> Autres</h3>
+                <div class="table-responsive">
                 <table class="table table-striped table-bordered table-sm">
                     <thead>
                         <tr><th>Nom</th><th>Montant</th><th>Action</th></tr>
@@ -125,6 +132,7 @@
                         <tr><td colspan="2"><b>Total Imprévus</b></td><td>{{ total_autres | round(2) }} Ar</td></tr>
                     </tbody>
                 </table>
+                </div>
                 <h4><i class="fas fa-plus-circle"></i> Ajouter un imprévu</h4>
                 <form method="post" action="/add_autre" class="form">
                     {{ csrf_field() }}
